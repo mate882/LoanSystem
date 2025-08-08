@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1>Loan Applications Management</h1>
+    
+    <div style="margin-bottom: 20px;">
+        <span class="status-badge status-pending">{{ applications|length }} Total Applications</span>
+        <span class="status-badge status-pending">
+            {{ applications|dictsort:"status"|dictsortreversed:"status"|slice:":999"|length }} Pending
+        </span>
+    </div>
+    
+    {% if applications %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Applicant</th>
+                <th>Applied Date</th>
+                <th>Loan Amount</th>
+                <th>Term</th>
+                <th>EMI</th>
+                <th>Monthly Income</th>
+                <th>Employment</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td>
+                    <strong>{{ app.user.get_full_name|default:app.user.username }}</strong><br>
+                    <small>{{ app.user.email }}</small>
+                </td>
+                <td>{{ app.applied_date|date:"M d, Y H:i" }}</td>
+                <td>${{ app.loan_amount|floatformat:2 }}</td>
+                <td>{{ app.loan_term }} years</td>
+                <td>${{ app.emi_amount|floatformat:2 }}</td>
+                <td>${{ app.monthly_income|floatformat:2 }}</td>
+                <td>{{ app.employment_type }}</td>
+                <td>
+                    <span class="status-badge status-{{ app.status }}">
+                        {{ app.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'review_loan' app.pk %}" class="btn btn-warning" style="padding: 5px 10px; font-size: 12px;">
+                        Review
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-info">
+        No loan applications found.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

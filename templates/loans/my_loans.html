@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1>My Loan Applications</h1>
+    
+    {% if applications %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Application Date</th>
+                <th>Loan Amount</th>
+                <th>Term</th>
+                <th>Interest Rate</th>
+                <th>EMI</th>
+                <th>Purpose</th>
+                <th>Status</th>
+                <th>Review Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td>{{ app.applied_date|date:"M d, Y" }}</td>
+                <td>${{ app.loan_amount|floatformat:2 }}</td>
+                <td>{{ app.loan_term }} years</td>
+                <td>{{ app.interest_rate }}%</td>
+                <td>${{ app.emi_amount|floatformat:2 }}</td>
+                <td>{{ app.get_purpose_display|default:app.purpose }}</td>
+                <td>
+                    <span class="status-badge status-{{ app.status }}">
+                        {{ app.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    {% if app.reviewed_date %}
+                        {{ app.reviewed_date|date:"M d, Y" }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% if app.admin_notes %}
+            <tr>
+                <td colspan="8">
+                    <strong>Admin Notes:</strong> {{ app.admin_notes }}
+                </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-info">
+        <p>You have no loan applications yet.</p>
+        <a href="{% url 'apply_loan' %}" class="btn">Apply for a Loan</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

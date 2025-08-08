@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1>Review Loan Application</h1>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+        <div>
+            <h3>Applicant Information</h3>
+            <p><strong>Name:</strong> {{ application.user.get_full_name|default:application.user.username }}</p>
+            <p><strong>Email:</strong> {{ application.user.email }}</p>
+            <p><strong>Applied Date:</strong> {{ application.applied_date|date:"M d, Y H:i" }}</p>
+            <p><strong>Employment:</strong> {{ application.employment_type }}</p>
+            <p><strong>Monthly Income:</strong> ${{ application.monthly_income|floatformat:2 }}</p>
+            <p><strong>Purpose:</strong> {{ application.purpose }}</p>
+        </div>
+        
+        <div>
+            <h3>Loan Details</h3>
+            <p><strong>Loan Amount:</strong> ${{ application.loan_amount|floatformat:2 }}</p>
+            <p><strong>Loan Term:</strong> {{ application.loan_term }} years</p>
+            <p><strong>Interest Rate:</strong> {{ application.interest_rate }}%</p>
+            <p><strong>Monthly EMI:</strong> ${{ application.emi_amount|floatformat:2 }}</p>
+            <p><strong>Total Payment:</strong> ${{ application.emi_amount|floatformat:2|mul:application.loan_term|mul:12 }}</p>
+            <p><strong>Income to EMI Ratio:</strong> 
+                {{ application.emi_amount|floatformat:2|div:application.monthly_income|floatformat:1|mul:100 }}%
+            </p>
+        </div>
+    </div>
+    
+    <div>
+        <h3>Current Status</h3>
+        <p>
+            <span class="status-badge status-{{ application.status }}">
+                {{ application.get_status_display }}
+            </span>
+        </p>
+        
+        {% if application.reviewed_date %}
+        <p><strong>Last Reviewed:</strong> {{ application.reviewed_date|date:"M d, Y H:i" }}</p>
+        {% endif %}
+        
+        {% if application.admin_notes %}
+        <p><strong>Previous Notes:</strong></p>
+        <div style="background: #f8f9fa; padding: 10px; border-left: 4px solid #3498db; margin: 10px 0;">
+            {{ application.admin_notes }}
+        </div>
+        {% endif %}
+    </div>
+    
+    <form method="post" style="margin-top: 30px;">
+        {% csrf_token %}
+        <div class="form-group mb-3">
+            <label for="status"><strong>Decision</strong></label>
+            <select id="status" name="status" class="form-control" required>
+                <option value="">Select Decision</option>
+                <option value="approved" {% if application.status == 'approved' %}selected{% endif %}>Approve</option>
+                <option value="rejected" {% if application.status == 'rejected' %}selected{% endif %}>Reject</option>
+                <option value="pending" {% if application.status == 'pending' %}selected{% endif %}>Keep Pending</option>
+            </select>
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="admin_notes"><strong>Admin Notes</strong></label>
+            <textarea id="admin_notes" name="admin_notes" class="form-control" rows="4" placeholder="Add any notes here...">{{ application.admin_notes }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit Review</button>
+        <a href="{% url 'loan_application_list' %}" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+{% endblock %}

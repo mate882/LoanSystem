@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1>Loan EMI Calculator</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="loan_amount">Loan Amount ($)</label>
+            <input type="number" id="loan_amount" name="loan_amount" step="0.01" required 
+                   value="{{ request.POST.loan_amount }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="loan_term">Loan Term (Years)</label>
+            <input type="number" id="loan_term" name="loan_term" required 
+                   value="{{ request.POST.loan_term }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="interest_rate">Interest Rate (% per year)</label>
+            <input type="number" id="interest_rate" name="interest_rate" step="0.01" required 
+                   value="{{ request.POST.interest_rate }}">
+        </div>
+        
+        <button type="submit" class="btn">Calculate EMI</button>
+    </form>
+    
+    {% if emi %}
+    <div class="calc-result">
+        <h3>Calculation Results</h3>
+        <div class="result-item">
+            <strong>Monthly EMI:</strong> ${{ emi|floatformat:2 }}
+        </div>
+        <div class="result-item">
+            <strong>Total Payment:</strong> ${{ total_payment|floatformat:2 }}
+        </div>
+        <div class="result-item">
+            <strong>Total Interest:</strong> ${{ total_interest|floatformat:2 }}
+        </div>
+        
+        {% if user.is_authenticated %}
+        <div style="margin-top: 20px;">
+            <a href="{% url 'apply_loan' %}?amount={{ request.POST.loan_amount }}&term={{ request.POST.loan_term }}&rate={{ request.POST.interest_rate }}" 
+               class="btn btn-success">Apply for This Loan</a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
