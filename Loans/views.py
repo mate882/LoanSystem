@@ -6,6 +6,7 @@ from django.utils import timezone
 from .models import LoanApplication
 import math
 
+from django.contrib.auth import logout
 from django.contrib.auth.forms import UserCreationForm
 
 def loan_calculator(request):
@@ -111,3 +112,8 @@ def register(request):
     else:
         form = UserCreationForm()
     return render(request, 'registration/register.html', {'form': form})
+
+
+def user_logout(request):
+    logout(request)
+    return redirect('login')
